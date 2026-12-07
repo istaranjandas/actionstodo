@@ -1,8 +1,7 @@
 // Desktop gets the Lantern Path too: the day slate floats over a drawn valley in place of the 3D world.
 // The slate is today's log (the task you are on, the schedule with a NOW line, Anytime and what was left
-// on the trail) and its foot slides out into All days, a board of day cards. The big waypost burns for the
-// task you are on, its plaque reads the time left, and the trail along the bottom walks the day
-// (LanternPath.tsx). The add bar, details, profile panel and toasts are the app's own components.
+// on the trail) and its foot slides out into All days, a board of day cards. The lantern-lit road along the
+// bottom walks the day, drawn large so every lantern reads (LanternPath.tsx). The add bar, details, profile panel and toasts are the app's own components.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactNode, RefCallback } from 'react';
 import { ArrowLeft, Check, ChevronDown, ChevronRight, CornerDownRight, Map as MapIcon, MoveHorizontal, Plus, X } from 'lucide-react';
@@ -17,7 +16,7 @@ import { playUiSound } from '../audio/uiSounds';
 import { useMinuteClock } from '../hooks/useMinuteClock';
 import { useTaskSelection } from './TaskSelection';
 import { DatePicker } from './DatePicker';
-import { HorizonDial, LampGlyph, LanternPanorama, LanternSky, minutesLabel, readFocus, seeded, time12, toMinutes, useSecondClock, Waypost } from './LanternPath';
+import { HorizonDial, LampGlyph, LanternPanorama, LanternSky, minutesLabel, readFocus, seeded, time12, toMinutes, useSecondClock } from './LanternPath';
 import type { Task, Theme } from '../types';
 
 interface DesktopShellProps {
@@ -47,7 +46,19 @@ interface DesktopShellProps {
 
 // The trail strip and the path keep the phone's geometry; these match lantern-desk.css
 const STRIP_H = 46;
-const PATH_H = 262;
+// Plain ground under the path, under the hint bar too: it lifts the road off the screen's foot
+const GROUND_BELOW = STRIP_H - 12;
+// The road and its lanterns grow with the window's height, so they read clearly but leave room for the sky
+const pathScaleFor = (height: number) => Math.min(2.25, Math.max(1.15, ((height - GROUND_BELOW) * 0.54) / 236));
+function usePathScale(): number {
+  const [scale, setScale] = useState(() => pathScaleFor(window.innerHeight));
+  useEffect(() => {
+    const onResize = () => setScale(pathScaleFor(window.innerHeight));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return Math.round(scale * 100) / 100;
+}
 const CARD_MIN = 330;
 const CARD_GAP = 16;
 
@@ -321,61 +332,11 @@ function SlateBody({ tasks, today, day, dayTasks, onMarkDone }: { tasks: Task[];
 
 // ---------- The world ----------
 
-// The big waypost: it burns for the task you are on; its plaque, bolted to the pole, reads the time left
-function DeskPost({ timed, isToday, day, dayCount, bloom }: { timed: Task[]; isToday: boolean; day: string; dayCount: number; bloom: boolean }) {
-  const nowMinutes = useSecondClock(isToday) / 60000;
-  const focus = isToday ? readFocus(timed, nowMinutes) : null;
-  const leftMs = focus ? Math.max(0, (focus.start + focus.duration - nowMinutes) * 60000) : 0;
-  const left = focus?.state === 'running' ? Math.min(1, leftMs / (focus.duration * 60000)) : 1;
-  const seconds = Math.ceil(leftMs / 1000);
-
-  let kicker: string;
-  let body: ReactNode;
-  let calm = false;
-  if (!focus) {
-    kicker = formatFriendlyDate(day).title;
-    const first = timed.length ? ` · first ${time12(toMinutes(timed[0].startTime))}` : '';
-    body = <span className="dk-plaque-s">{dayCount ? `${dayCount} ${dayCount === 1 ? 'lantern' : 'lanterns'}${first}` : 'nothing planned'}</span>;
-    calm = true;
-  } else if (focus.state === 'running') {
-    kicker = 'Now';
-    body = (
-      <span className="dk-plaque-v">
-        {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')} <small>left</small>
-      </span>
-    );
-  } else if (focus.state === 'ready') {
-    kicker = `Next · ${time12(focus.start)}`;
-    body = <span className="dk-plaque-s">in {minutesLabel(focus.start - nowMinutes)}</span>;
-  } else if (focus.state === 'missed') {
-    kicker = `Unlit · ${time12(focus.start)}`;
-    body = <span className="dk-plaque-s">its time has passed</span>;
-  } else if (focus.state === 'rest') {
-    kicker = 'All lit';
-    body = <span className="dk-plaque-s">rest well</span>;
-    calm = true;
-  } else {
-    kicker = 'Today';
-    body = <span className="dk-plaque-s">no lanterns yet</span>;
-    calm = true;
-  }
-
-  return (
-    <div className="dk-post" aria-hidden="true">
-      <Waypost state={focus?.state ?? 'ready'} left={left} bloom={bloom} />
-      <div className={`dk-plaque ${calm ? 'is-calm' : ''}`}>
-        <span className="dk-plaque-k">{kicker}</span>
-        {body}
-      </div>
-    </div>
-  );
-}
-
 const CLOUDS = (() => {
   const r = seeded(31);
   return Array.from({ length: 7 }, (_, i) => {
     const scale = 0.55 + r() * 0.85;
-    return { top: 6 + r() * 36, left: i * 15 - 6 + r() * 8, width: Math.round(220 * scale), t: 90 + r() * 90, dl: -r() * 90 };
+    return { top: 4 + r() * 22, left: i * 15 - 6 + r() * 8, width: Math.round(220 * scale), t: 90 + r() * 90, dl: -r() * 90 };
   });
 })();
 
@@ -403,6 +364,18 @@ function Scenery() {
 
   return (
     <>
+      {/* The sun by day, the moon by night, low over the open valley */}
+      <div className="dk-orb" aria-hidden="true">
+        <span className="dk-sun" />
+        <span className="dk-moon" />
+      </div>
+      {/* By day a few birds cross the valley; by night a band of mist lies over the far ranges */}
+      <svg className="dk-birds" viewBox="0 0 240 90" aria-hidden="true">
+        <path d="M10,40 q7,-7 14,0 q7,-7 14,0" />
+        <path d="M58,22 q5,-5 10,0 q5,-5 10,0" />
+        <path d="M44,62 q4,-4 8,0 q4,-4 8,0" />
+      </svg>
+      <div className="dk-mist" aria-hidden="true" />
       <svg className="dk-far" viewBox={`0 0 ${w} 440`} preserveAspectRatio="none" aria-hidden="true">
         <path className="f1" d={far} />
         <path className="f2" d={near} />
@@ -415,10 +388,15 @@ function Scenery() {
             viewBox="0 0 220 70"
             style={{ top: `${c.top.toFixed(1)}%`, left: `${c.left.toFixed(1)}%`, width: c.width, '--t': `${c.t.toFixed(0)}s`, '--dl': `${c.dl.toFixed(0)}s` } as CSSProperties}
           >
-            <ellipse cx="70" cy="46" rx="62" ry="20" />
-            <ellipse cx="118" cy="34" rx="46" ry="28" />
-            <ellipse cx="160" cy="48" rx="50" ry="18" />
-            <ellipse cx="104" cy="54" rx="86" ry="14" />
+            <defs>
+              <linearGradient id={`dk-cloud-${i}`} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="#fffdf6" />
+                <stop offset="1" stopColor="#efe4cf" />
+              </linearGradient>
+            </defs>
+            {/* One cumulus: puffed crown, flat shaded base */}
+            <path fill={`url(#dk-cloud-${i})`} d="M14,60 C3,60 2,47 14,44 C13,33 27,27 38,33 C43,18 66,12 78,27 C86,17 106,18 112,32 C124,25 144,33 141,46 C155,45 160,58 148,60 Z" />
+            <path className="dk-cloud-base" d="M14,60 C9,60 6,57 7,54 C40,57 110,57 156,54 C157,58 153,60 148,60 Z" />
           </svg>
         ))}
       </div>
@@ -616,16 +594,10 @@ export function DesktopShell(props: DesktopShellProps) {
   const timed = useMemo(() => sortTaskList(slateTasks, true).filter(t => t.startTime), [slateTasks]);
   const { open, done } = tallyTasks(slateTasks);
 
-  // Lighting the task you are on blooms the big lantern jade for a moment
-  const [bloom, setBloom] = useState(false);
-  const bloomTimer = useRef(0);
-  useEffect(() => () => window.clearTimeout(bloomTimer.current), []);
-  const markDone = (task: Task) => {
-    window.clearTimeout(bloomTimer.current);
-    setBloom(true);
-    bloomTimer.current = window.setTimeout(() => setBloom(false), 1250);
-    setTaskCompleted(task, true);
-  };
+  const markDone = (task: Task) => setTaskCompleted(task, true);
+  const pathScale = usePathScale();
+  // The path reports its height: it grows a little when close lanterns need a second row of names
+  const [pathH, setPathH] = useState(() => Math.round(269 * pathScale));
 
   // How far the slate reaches over the path: the traveller stands in the open part beside it
   const slateRef = useRef<HTMLElement>(null);
@@ -635,7 +607,7 @@ export function DesktopShell(props: DesktopShellProps) {
     if (!el) return;
     const measure = () => {
       const rect = el.getBoundingClientRect();
-      const next = { right: Math.round(rect.right), covers: rect.bottom > window.innerHeight - STRIP_H - PATH_H + 90 };
+      const next = { right: Math.round(rect.right), covers: rect.bottom > window.innerHeight - GROUND_BELOW - pathH + 90 };
       setEdge(prev => (prev.right === next.right && prev.covers === next.covers ? prev : next));
     };
     measure();
@@ -646,7 +618,7 @@ export function DesktopShell(props: DesktopShellProps) {
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [pathH]);
   const cover = !isAll && edge.covers ? edge.right : 0;
 
   // The slate's list fades at whichever edge has more to show, instead of being cut off
@@ -701,12 +673,11 @@ export function DesktopShell(props: DesktopShellProps) {
   const dateLine = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
-    <div className={`lp-app dk-root ${isAll ? 'is-all' : ''}`} ref={rootRef}>
+    <div className={`lp-app dk-root ${isAll ? 'is-all' : ''}`} ref={rootRef} style={{ '--path-h': `${pathH}px`, '--ground-below': `${GROUND_BELOW}px` } as CSSProperties}>
       <div className="dk-world">
         <LanternSky />
         <Scenery />
-        <DeskPost timed={timed} isToday={isToday} day={day} dayCount={slateTasks.length} bloom={bloom} />
-        <LanternPanorama timed={timed} isToday={isToday} tasks={slateTasks} cover={cover} leadIn={edge.right} pointerWalk />
+        <LanternPanorama timed={timed} isToday={isToday} tasks={slateTasks} cover={cover} leadIn={edge.right} pointerWalk scale={pathScale} onHeight={setPathH} groundBelow={GROUND_BELOW} />
         <div className="dk-strip">
           {timed.length > 0 && (
             <span className="dk-strip-hint">
