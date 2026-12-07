@@ -923,6 +923,78 @@
   text-transform: none;
 }
 
+/* Ambient music on/off: a full-width row with a sliding switch */
+.music-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.music-switch > svg {
+  flex-shrink: 0;
+  color: var(--ink-2);
+}
+
+.music-switch.is-on > svg {
+  color: var(--amber-text);
+}
+
+.music-switch-label {
+  flex: 1;
+}
+
+.music-switch-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--line-strong);
+  transition: background 0.2s;
+}
+
+.music-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.music-switch.is-on .music-switch-track {
+  background: #e8a03a;
+}
+
+.music-switch.is-on .music-switch-thumb {
+  transform: translateX(16px);
+}
+
+.music-switch:focus-visible {
+  outline: 2px solid var(--amber-text);
+  outline-offset: 2px;
+}
+
+.music-switch:hover {
+  border-color: var(--line-strong);
+  background: var(--hover);
+}
+
 .system-action:hover {
   border-color: var(--line-strong);
   background: var(--hover);

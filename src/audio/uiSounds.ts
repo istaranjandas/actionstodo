@@ -2,40 +2,62 @@
 import { getEffectsOutput, playNoise, playTone } from './soundEngine';
 import type { AudioOutput } from './soundEngine';
 
-export type UiSound = 'hover' | 'hoverRow' | 'click' | 'select' | 'dateStep' | 'open' | 'close' | 'toggleOn' | 'toggleOff' | 'add' | 'complete' | 'reopen' | 'remove' | 'drop' | 'travel';
+export type UiSound = 'hover' | 'hoverRow' | 'press' | 'click' | 'select' | 'dateStep' | 'open' | 'close' | 'toggleOn' | 'toggleOff' | 'add' | 'complete' | 'reopen' | 'remove' | 'drop' | 'travel';
 
 // The same sound fired twice inside this window is one gesture, not two
 // Rows get a longer guard so sweeping the pointer down a mission log ticks, rather than buzzes
-const REPEAT_GUARD_MS: Partial<Record<UiSound, number>> = { hover: 60, hoverRow: 110, dateStep: 45, drop: 120, complete: 120, travel: 400 };
+const REPEAT_GUARD_MS: Partial<Record<UiSound, number>> = { hover: 45, hoverRow: 90, press: 30, dateStep: 45, drop: 120, complete: 120, travel: 400 };
 const DEFAULT_REPEAT_GUARD_MS = 35;
 const lastPlayedAt = new Map<UiSound, number>();
 
-function keyPress(output: AudioOutput, at: number, weight = 1) {
-  playNoise(output, { startAt: at, duration: 0.03, gain: 0.16 * weight, frequency: 2600, q: 1.4 });
-  playTone(output, { frequency: 190, glideTo: 95, startAt: at, duration: 0.06, gain: 0.2 * weight });
+// A few percent of pitch drift per hit, so repeated ticks feel physical rather than sampled
+const drift = (spread = 0.03) => 1 + (Math.random() * 2 - 1) * spread;
+
+// A struck-part click: an air transient, a short pitched ping and its inharmonic overtone (like a small metal tab)
+function tick(output: AudioOutput, at: number, pitch: number, weight = 1) {
+  const f = pitch * drift();
+  playNoise(output, { startAt: at, duration: 0.006, gain: 0.07 * weight, filterType: 'highpass', frequency: 5200, q: 0.7, attack: 0.0005 });
+  playTone(output, { frequency: f, startAt: at, duration: 0.026, gain: 0.06 * weight, attack: 0.0006 });
+  playTone(output, { frequency: f * 2.76, startAt: at, duration: 0.011, gain: 0.02 * weight, attack: 0.0005 });
+}
+
+// Switch going down: a crisp contact snap over a short damped thock, like a premium mechanical key
+function pressDown(output: AudioOutput, at: number, weight = 1) {
+  playNoise(output, { startAt: at, duration: 0.008, gain: 0.2 * weight, frequency: 2200, q: 1.2, attack: 0.0005 });
+  playTone(output, { frequency: 1500 * drift(), startAt: at, duration: 0.02, gain: 0.07 * weight, attack: 0.0006 });
+  playTone(output, { frequency: 210 * drift(0.04), glideTo: 120, startAt: at, duration: 0.045, gain: 0.2 * weight, attack: 0.001 });
+}
+
+// Switch coming back up: lighter and brighter than the press
+function snapUp(output: AudioOutput, at: number, weight = 1) {
+  playNoise(output, { startAt: at, duration: 0.005, gain: 0.14 * weight, filterType: 'highpass', frequency: 3800, q: 0.8, attack: 0.0004 });
+  playTone(output, { frequency: 3100 * drift(), startAt: at, duration: 0.016, gain: 0.06 * weight, attack: 0.0005 });
 }
 
 const SOUND_DESIGNS: Record<UiSound, (output: AudioOutput, at: number) => void> = {
-  // Crisp ~15ms high-tech tick, low gain
+  // Pointer lands on anything clickable: a small, bright tactile tick
   hover(output, at) {
-    playTone(output, { frequency: 3400, startAt: at, duration: 0.015, type: 'triangle', gain: 0.02, attack: 0.001 });
+    tick(output, at, 2350);
   },
-  // Quieter, slightly lower tick for sweeping across task rows and day cards
+  // Rows and day cards are swept past in bulk: the same tick, lower and softer
   hoverRow(output, at) {
-    playTone(output, { frequency: 2700, startAt: at, duration: 0.012, type: 'triangle', gain: 0.013, attack: 0.001 });
+    tick(output, at, 1900, 0.65);
+  },
+  press(output, at) {
+    pressDown(output, at);
   },
   click(output, at) {
-    keyPress(output, at);
+    snapUp(output, at);
   },
-  // Tactile low-mid mechanical thock (~45ms): a falling body plus a short filtered transient, no melody
+  // Picking an option: the release snap plus a short woody tock
   select(output, at) {
-    playTone(output, { frequency: 210, glideTo: 130, startAt: at, duration: 0.045, gain: 0.26, attack: 0.002 });
-    playNoise(output, { startAt: at, duration: 0.02, gain: 0.1, frequency: 1800, q: 1.2, attack: 0.001 });
+    snapUp(output, at, 0.8);
+    playTone(output, { frequency: 880 * drift(0.02), glideTo: 760, startAt: at + 0.004, duration: 0.05, type: 'triangle', gain: 0.09, attack: 0.001 });
   },
-  // One notch along the timeline: the same thock, a touch higher and drier, like a detent
+  // One notch along the timeline: a two-tooth ratchet detent
   dateStep(output, at) {
-    playTone(output, { frequency: 250, glideTo: 160, startAt: at, duration: 0.045, gain: 0.22, attack: 0.002 });
-    playNoise(output, { startAt: at, duration: 0.016, gain: 0.09, frequency: 2600, q: 1.6, attack: 0.001 });
+    tick(output, at, 2700, 0.9);
+    tick(output, at + 0.018, 2200, 0.7);
   },
   open(output, at) {
     playNoise(output, { startAt: at, duration: 0.16, gain: 0.07, frequency: 700, sweepTo: 2800, q: 0.9, attack: 0.03 });
@@ -46,24 +68,24 @@ const SOUND_DESIGNS: Record<UiSound, (output: AudioOutput, at: number) => void> 
     playTone(output, { frequency: 620, glideTo: 392, startAt: at, duration: 0.12, gain: 0.05, attack: 0.015 });
   },
   toggleOn(output, at) {
-    keyPress(output, at, 0.7);
+    snapUp(output, at, 0.7);
     playTone(output, { frequency: 523.25, startAt: at, duration: 0.07, type: 'triangle', gain: 0.1 });
     playTone(output, { frequency: 783.99, startAt: at + 0.05, duration: 0.12, type: 'triangle', gain: 0.1 });
   },
   toggleOff(output, at) {
-    keyPress(output, at, 0.7);
+    snapUp(output, at, 0.7);
     playTone(output, { frequency: 783.99, startAt: at, duration: 0.07, type: 'triangle', gain: 0.09 });
     playTone(output, { frequency: 523.25, startAt: at + 0.05, duration: 0.12, type: 'triangle', gain: 0.08 });
   },
   add(output, at) {
-    keyPress(output, at, 0.8);
+    snapUp(output, at, 0.8);
     playNoise(output, { startAt: at, duration: 0.12, gain: 0.04, frequency: 1200, sweepTo: 4200, q: 0.8, attack: 0.02 });
     playTone(output, { frequency: 659.25, startAt: at + 0.02, duration: 0.09, type: 'triangle', gain: 0.12 });
     playTone(output, { frequency: 987.77, startAt: at + 0.08, duration: 0.18, type: 'triangle', gain: 0.11 });
   },
   // Mission complete: a two-note ascending chime (root, then the fifth), each with soft octave and twelfth partials
   complete(output, at) {
-    keyPress(output, at, 0.6);
+    snapUp(output, at, 0.6);
     [[659.25, 0.02, 0.5], [987.77, 0.13, 0.75]].forEach(([frequency, offset, duration]) => {
       playTone(output, { frequency, startAt: at + offset, duration, type: 'triangle', gain: 0.16, attack: 0.006 });
       playTone(output, { frequency: frequency * 2, startAt: at + offset, duration: duration * 0.75, gain: 0.035, attack: 0.006 });
@@ -71,7 +93,7 @@ const SOUND_DESIGNS: Record<UiSound, (output: AudioOutput, at: number) => void> 
     });
   },
   reopen(output, at) {
-    keyPress(output, at, 0.7);
+    snapUp(output, at, 0.7);
     playTone(output, { frequency: 466.16, glideTo: 349.23, startAt: at, duration: 0.16, type: 'triangle', gain: 0.09 });
   },
   remove(output, at) {
