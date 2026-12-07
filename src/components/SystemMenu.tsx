@@ -1,8 +1,9 @@
-// The one system control in the HUD: the mascot key opens the profile panel — time of day, account,
-// help and the creator's contact
+// The one system control in the HUD: the mascot key opens the profile panel — time of day, ambient
+// music, account, help and the creator's contact
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { Keyboard, Moon, Sun } from 'lucide-react';
+import { Keyboard, Moon, Music, Sun } from 'lucide-react';
+import { onMusicPreference, readMusicEnabled, setMusicEnabled } from '../audio/musicPreference';
 import { auth, googleProvider, signInWithPopup, signOut } from '../firebase';
 import { pushToast } from '../modules/toasts';
 import { useDismissiblePopup } from '../hooks/useDismissiblePopup';
@@ -26,6 +27,8 @@ export function SystemMenu({ appState, theme, onSetTheme, onOpenControls }: Syst
   const copyTimer = useRef<number | undefined>(undefined);
   const titleId = useId();
   const { currentUser } = appState;
+  const [musicOn, setMusicOn] = useState(readMusicEnabled);
+  useEffect(() => onMusicPreference(setMusicOn), []);
 
   const close = useCallback(() => {
     if (panelRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
@@ -122,6 +125,24 @@ export function SystemMenu({ appState, theme, onSetTheme, onOpenControls }: Syst
                 </button>
               ))}
             </div>
+          </section>
+
+          <section className="settings-section">
+            <span className="settings-section-label">Sound</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={musicOn}
+              className={`music-switch ${musicOn ? 'is-on' : ''}`}
+              data-sfx="select"
+              onClick={() => setMusicEnabled(!musicOn)}
+            >
+              <Music size={16} strokeWidth={2} aria-hidden="true" />
+              <span className="music-switch-label">Ambient music</span>
+              <span className="music-switch-track" aria-hidden="true">
+                <span className="music-switch-thumb" />
+              </span>
+            </button>
           </section>
 
           <section className="settings-section">

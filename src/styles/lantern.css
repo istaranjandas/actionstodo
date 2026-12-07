@@ -87,6 +87,101 @@ body.is-phone-app {
   --lp-moon: 0;
 }
 
+/* ---------- Road, lantern and traveller paints (both hours) ---------- */
+.lp-app,
+body.is-phone-app {
+  --lp-metal-lo: #04060d;
+  --lp-metal-mid: #121829;
+  --lp-metal-hi: #4a5688;
+  --lp-gleam: rgba(170, 185, 240, 0.5);
+  --lp-glass-a: #4c5a8c;
+  --lp-glass-b: #1e2544;
+  --lp-sheen: rgba(205, 218, 255, 0.3);
+  --lp-road-bed: #0b0f20;
+  --lp-cob-a: #232b48;
+  --lp-cob-b: #29314f;
+  --lp-cob-c: #1e2540;
+  --lp-cob-d: #2f3858;
+  --lp-cob-worn: #191f36;
+  --lp-cob-moss: #23304a;
+  --lp-tree-lit: rgba(150, 165, 230, 0.1);
+  --lp-r4: #121830;
+  --lp-cob-hi: rgba(125, 140, 198, 0.32);
+  --lp-cob-lo: rgba(0, 0, 0, 0.38);
+  --lp-road-haze: #1a2140;
+  --lp-road-haze-o: 0.5;
+  --lp-hill-top: #161c34;
+  --lp-road-edge: #05070f;
+  --lp-kerb-cap: #3b4672;
+  --lp-kerb-face: #20273f;
+  --lp-kerb-hi: rgba(160, 172, 222, 0.45);
+  --lp-kerb-ink: rgba(205, 214, 245, 0.78);
+  --lp-metal-deep: #000;
+  --lp-brass-lo: #3c301f;
+  --lp-brass: #6d5734;
+  --lp-brass-hi: #b0915a;
+  --lp-grass: #10182c;
+  --lp-grass-near: #151d35;
+  --lp-rock: #1b2340;
+  --lp-road-sheen: #6f7fc0;
+  --lp-road-sheen-o: 0.16;
+  --lp-coat-lo: #141b36;
+  --lp-coat: #263259;
+  --lp-coat-hi: #5a6aa6;
+  --lp-pack: #2a2330;
+  --lp-roll: #5b4636;
+  --lp-face: #b08a6c;
+  --lp-leg: #0a0d18;
+  --lp-boot: #22180f;
+}
+
+:root[data-theme="light"] .lp-app,
+:root[data-theme="light"] body.is-phone-app {
+  --lp-metal-lo: #101816;
+  --lp-metal-mid: #24312d;
+  --lp-metal-hi: #66796f;
+  --lp-gleam: rgba(236, 244, 232, 0.45);
+  --lp-glass-a: #f5eedd;
+  --lp-glass-b: #d6cbb0;
+  --lp-sheen: rgba(206, 228, 236, 0.75);
+  --lp-road-bed: #26312c;
+  --lp-cob-a: #7a887c;
+  --lp-cob-b: #879487;
+  --lp-cob-c: #6c7a6f;
+  --lp-cob-d: #949f8f;
+  --lp-cob-worn: #59665c;
+  --lp-cob-moss: #6e7f5e;
+  --lp-tree-lit: rgba(255, 236, 196, 0.16);
+  --lp-r4: #476b5d;
+  --lp-cob-hi: rgba(236, 242, 228, 0.32);
+  --lp-cob-lo: rgba(10, 18, 14, 0.3);
+  --lp-road-haze: #b2c1b6;
+  --lp-road-haze-o: 0.26;
+  --lp-hill-top: #2d3e37;
+  --lp-road-edge: #151d1a;
+  --lp-kerb-cap: #a8b3a4;
+  --lp-kerb-face: #36423b;
+  --lp-kerb-hi: rgba(226, 234, 218, 0.5);
+  --lp-kerb-ink: rgba(242, 238, 222, 0.92);
+  --lp-metal-deep: #050807;
+  --lp-brass-lo: #5a4321;
+  --lp-brass: #9a783c;
+  --lp-brass-hi: #dcb76e;
+  --lp-grass: #2c4632;
+  --lp-grass-near: #3a5a3f;
+  --lp-rock: #4b5a52;
+  --lp-road-sheen: #fff2d2;
+  --lp-road-sheen-o: 0.18;
+  --lp-coat-lo: #173431;
+  --lp-coat: #285a51;
+  --lp-coat-hi: #4f8a7c;
+  --lp-pack: #5a4430;
+  --lp-roll: #a8743f;
+  --lp-face: #e2b48c;
+  --lp-leg: #2b2a28;
+  --lp-boot: #4b3322;
+}
+
 /* The shared phone parts (All days, lists, the profile sheet) stand on the trail's ground */
 .lp-app {
   --phone-bg: var(--lp-ground);
@@ -705,20 +800,21 @@ body.is-phone-app {
 
 /* ---------- The path ---------- */
 .lp-panorama {
+  --s: 1;
   position: relative;
   z-index: 2;
-  height: 262px;
+  height: calc(262px * var(--s));
   margin-top: -4px;
-  background: linear-gradient(to bottom, transparent 168px, var(--lp-hill) 168px);
+  background: linear-gradient(to bottom, transparent calc(158px * var(--s)), var(--lp-hill) calc(158px * var(--s)));
   transition: background var(--lp-world);
 }
 
 .lp-ridges {
   position: absolute;
-  top: -58px;
+  top: calc(-58px * var(--s));
   right: 0;
   left: 0;
-  height: 320px;
+  height: calc(320px * var(--s));
   overflow: hidden;
   pointer-events: none;
 }
@@ -727,7 +823,6 @@ body.is-phone-app {
   position: absolute;
   top: 0;
   left: 0;
-  height: 362px;
   will-change: transform;
 }
 
@@ -741,6 +836,40 @@ body.is-phone-app {
 
 .lp-r3 {
   fill: var(--lp-r3);
+}
+
+.lp-r4 {
+  fill: var(--lp-r4);
+}
+
+.lp-tree-lit {
+  fill: var(--lp-tree-lit);
+}
+
+.lp-cob-moss {
+  fill: var(--lp-cob-moss);
+}
+
+.lp-tr-cuff {
+  fill: var(--lp-coat-lo);
+  filter: brightness(0.8);
+}
+
+.lp-tr-hem {
+  fill: var(--lp-coat-lo);
+  opacity: 0.8;
+}
+
+.lp-cob-worn {
+  fill: var(--lp-cob-worn);
+}
+
+.lp-tr-hood-in {
+  fill: none;
+  stroke: #000;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.35;
 }
 
 .lp-ridges path {
@@ -767,7 +896,13 @@ body.is-phone-app {
 
 .lp-track {
   position: relative;
-  height: 262px;
+}
+
+.lp-paints {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
 .lp-track > svg {
@@ -777,39 +912,132 @@ body.is-phone-app {
 }
 
 .lp-hill {
-  fill: var(--lp-hill);
+  fill: url(#lpg-hill);
+}
+
+/* The road: a cobbled lane with a kerb on the near side and grass at both edges */
+.lp-road-bed {
+  fill: var(--lp-road-bed);
+}
+
+.lp-cob-a {
+  fill: var(--lp-cob-a);
+}
+
+.lp-cob-b {
+  fill: var(--lp-cob-b);
+}
+
+.lp-cob-c {
+  fill: var(--lp-cob-c);
+}
+
+.lp-cob-d {
+  fill: var(--lp-cob-d);
+}
+
+.lp-cob-hi,
+.lp-cob-lo,
+.lp-kerb-hi {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.lp-cob-hi {
+  stroke: var(--lp-cob-hi);
+  stroke-width: calc(0.9px * var(--s));
+}
+
+.lp-cob-lo {
+  stroke: var(--lp-cob-lo);
+  stroke-width: calc(1px * var(--s));
+}
+
+.lp-road-haze {
+  fill: none;
+  stroke: var(--lp-road-haze);
+  opacity: var(--lp-road-haze-o);
+}
+
+.lp-road-edge {
+  fill: none;
+  stroke: var(--lp-road-edge);
+  opacity: 0.7;
+}
+
+.lp-kerb {
+  fill: var(--lp-kerb-face);
+}
+
+.lp-kerb-joint {
+  fill: var(--lp-road-edge);
+}
+
+.lp-kerb-cap {
+  fill: var(--lp-kerb-cap);
+}
+
+.lp-kerb-shadow {
+  fill: none;
+  stroke: #000;
+  opacity: 0.28;
+}
+
+.lp-kerb-hi {
+  stroke: var(--lp-kerb-hi);
+  stroke-width: calc(1px * var(--s));
+}
+
+.lp-grass-far {
+  fill: var(--lp-grass);
+}
+
+.lp-grass-near {
+  fill: var(--lp-grass-near);
+}
+
+.lp-rocks {
+  fill: var(--lp-rock);
+}
+
+/* Light on the cobbles: daylight warms the near rows, moonlight lies along them by night */
+.lp-road-sheen {
+  fill: none;
+  stroke: var(--lp-road-sheen);
+  opacity: var(--lp-road-sheen-o);
+  stroke-linecap: round;
+  mix-blend-mode: screen;
+}
+
+.lp-ml-reflect {
+  fill: var(--lp-sheen);
+  opacity: 0.55;
+}
+
+.is-lit .lp-ml-reflect,
+.is-now .lp-ml-reflect {
+  opacity: 0.2;
+}
+
+.lp-road-bed,
+.lp-cob,
+.lp-kerb,
+.lp-kerb-cap,
+.lp-grass,
+.lp-rocks {
   transition: fill var(--lp-world);
-}
-
-.lp-trail-band {
-  fill: none;
-  stroke: var(--lp-trail);
-  stroke-width: 14;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: stroke var(--lp-world);
-}
-
-.lp-trail-stones {
-  fill: none;
-  stroke: var(--lp-stone);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 11;
-  transition: stroke var(--lp-world);
 }
 
 .lp-trail-walked {
   fill: none;
   stroke: var(--lp-jade);
-  stroke-width: 3.4;
   stroke-linecap: round;
+  opacity: 0.75;
 }
 
 .lp-seg-done {
   fill: none;
   stroke: var(--lp-jade);
-  stroke-width: 6;
   stroke-linecap: round;
   opacity: 0.9;
 }
@@ -817,14 +1045,12 @@ body.is-phone-app {
 .lp-seg-now {
   fill: none;
   stroke: var(--lp-amber);
-  stroke-width: 6;
   stroke-linecap: round;
 }
 
 .lp-seg-next {
   fill: none;
   stroke: var(--lp-amber);
-  stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 3 5;
   opacity: 0.9;
@@ -839,11 +1065,24 @@ body.is-phone-app {
 }
 
 .lp-ruler {
-  font: 500 11px var(--lp-sans);
+  font: 500 calc(11px * (0.7 + 0.3 * var(--s))) var(--lp-sans);
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
   fill: var(--lp-paper-3);
   transition: fill var(--lp-world);
+}
+
+/* On the desktop the hours are cut into the kerb's face */
+.lp-ruler.is-kerb {
+  font-size: max(13px, calc(7.2px * var(--s)));
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  fill: var(--lp-paper-3);
+}
+
+.lp-now-txt.is-kerb {
+  font-size: max(13px, calc(7.4px * var(--s)));
+  font-weight: 700;
 }
 
 .lp-ruler-tick {
@@ -853,7 +1092,7 @@ body.is-phone-app {
 }
 
 .lp-now-txt {
-  font: 600 11px var(--lp-sans);
+  font: 600 calc(11px * (0.7 + 0.3 * var(--s))) var(--lp-sans);
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
   fill: var(--lp-amber-g);
@@ -865,21 +1104,21 @@ body.is-phone-app {
 
 .lp-stop {
   position: absolute;
-  width: 124px;
-  height: 162px;
+  width: calc(124px * var(--s));
+  height: calc(181px * var(--s));
   text-align: center;
 }
 
 .lp-stop.row2 {
-  height: 216px;
+  height: calc(235px * var(--s));
 }
 
 .lp-stop-lamp {
   position: absolute;
   top: 0;
-  left: 36px;
-  width: 44px;
-  height: 92px;
+  left: calc(28.6px * var(--s));
+  width: calc(49px * var(--s));
+  height: calc(103px * var(--s));
   padding: 0;
   border: none;
   border-radius: 14px;
@@ -892,12 +1131,15 @@ body.is-phone-app {
 
 .lp-ml {
   display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   transition: transform 0.2s var(--lp-ease);
 }
 
 .lp-plabel {
   position: absolute;
-  top: 100px;
+  top: var(--label-top, calc(134px * var(--s)));
   right: 0;
   left: 0;
   min-height: 44px;
@@ -909,7 +1151,7 @@ body.is-phone-app {
 }
 
 .lp-stop.row2 .lp-plabel {
-  top: 154px;
+  top: var(--label-top, calc(188px * var(--s)));
 }
 
 .lp-plabel-t {
@@ -917,7 +1159,7 @@ body.is-phone-app {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * (0.7 + 0.3 * var(--s)));
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -933,7 +1175,7 @@ body.is-phone-app {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   font-family: var(--lp-serif);
-  font-size: 16px;
+  font-size: calc(16px * (0.72 + 0.28 * var(--s)));
   line-height: 1.18;
   color: var(--lp-paper);
   transition: color var(--lp-world);
@@ -953,50 +1195,138 @@ body.is-phone-app {
   color: var(--lp-amber-g);
 }
 
-/* Mini lantern */
-.lp-ml-post {
+/* The street lantern: cast iron with a little light on its rounded faces */
+.g-lo {
+  stop-color: var(--lp-metal-lo);
+}
+
+.g-mid {
+  stop-color: var(--lp-metal-mid);
+}
+
+.g-hi {
+  stop-color: var(--lp-metal-hi);
+}
+
+.g-deep {
+  stop-color: var(--lp-metal-deep);
+}
+
+.g-brass-lo {
+  stop-color: var(--lp-brass-lo);
+}
+
+.g-brass {
+  stop-color: var(--lp-brass);
+}
+
+.g-brass-hi {
+  stop-color: var(--lp-brass-hi);
+}
+
+.lp-ml-brass {
+  fill: url(#lpg-brass);
+}
+
+.g-glass-a {
+  stop-color: var(--lp-glass-a);
+}
+
+.g-glass-b {
+  stop-color: var(--lp-glass-b);
+}
+
+.g-coat-lo {
+  stop-color: var(--lp-coat-lo);
+}
+
+.g-coat {
+  stop-color: var(--lp-coat);
+}
+
+.g-coat-hi {
+  stop-color: var(--lp-coat-hi);
+}
+
+.g-hill-top {
+  stop-color: var(--lp-hill-top);
+}
+
+.g-hill {
+  stop-color: var(--lp-hill);
+}
+
+.lp-ml-shadow {
+  fill: #000;
+  opacity: 0.32;
+}
+
+.lp-ml-metal {
+  fill: url(#lpg-metal);
+}
+
+.lp-ml-metal-v {
+  fill: url(#lpg-metal-v);
+}
+
+.lp-ml-arm {
   fill: none;
-  stroke: var(--lp-iron);
-  stroke-width: 2.4;
+  stroke: var(--lp-metal-mid);
+  stroke-width: 3;
   stroke-linecap: round;
-  transition: stroke var(--lp-world);
+}
+
+.lp-ml-arm.is-thin {
+  stroke-width: 1.7;
 }
 
 .lp-ml-ring {
   fill: none;
-  stroke: var(--lp-iron);
-  stroke-width: 1.6;
-  transition: stroke var(--lp-world);
+  stroke: var(--lp-metal-mid);
+  stroke-width: 1.4;
 }
 
-.lp-ml-iron {
-  fill: var(--lp-iron);
-  transition: fill var(--lp-world);
+.lp-ml-gleam {
+  fill: none;
+  stroke: var(--lp-gleam);
+  stroke-width: 0.9;
+  stroke-linecap: round;
 }
 
 .lp-ml-glass {
-  fill: var(--lp-glass);
-  stroke: var(--lp-iron);
-  stroke-width: 1.6;
-  transition: fill var(--lp-world);
+  fill: url(#lpg-glass);
 }
 
-:root[data-theme="dark"] .lp-ml-glass {
-  stroke: var(--lp-glass-edge);
+.lp-ml-side {
+  fill: #000;
+  opacity: 0.22;
 }
 
-:root[data-theme="dark"] .lp-ml-post,
-:root[data-theme="dark"] .lp-ml-ring {
-  stroke: #3a4368;
+.lp-ml-sheen {
+  fill: var(--lp-sheen);
 }
 
-:root[data-theme="dark"] .lp-ml-iron {
-  fill: #3a4368;
+.lp-ml-frame {
+  fill: none;
+  stroke: var(--lp-metal-mid);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.lp-ml-wax {
+  fill: url(#lpg-wax);
+  opacity: 0.9;
+}
+
+.lp-ml-wick {
+  stroke: #2a2118;
+  stroke-width: 0.8;
+  stroke-linecap: round;
 }
 
 .lp-ml-tint {
   opacity: 0;
-  transition: opacity 0.6s, fill 0.6s;
+  transition: opacity 0.6s;
 }
 
 .lp-ml-flame {
@@ -1006,11 +1336,11 @@ body.is-phone-app {
 }
 
 .lp-ml-flame .fo {
-  fill: #f7b24a;
+  fill: url(#lpg-flame-a);
 }
 
 .lp-ml-flame .fc {
-  fill: #fff1c8;
+  fill: #fff6dc;
 }
 
 .lp-ml-burst {
@@ -1031,38 +1361,43 @@ body.is-phone-app {
   animation: lpFlicker 2.1s ease-in-out infinite;
 }
 
+/* A lit lantern keeps a warm flame; the jade is in its glass and its glow */
 .is-lit .lp-ml-flame .fo {
-  fill: #8fe6bf;
+  fill: url(#lpg-flame-a);
 }
 
 .is-lit .lp-ml-flame .fc {
-  fill: #f1fff8;
+  fill: #fffbea;
 }
 
 .is-lit .lp-ml-tint {
-  opacity: 0.55;
-  fill: #bdefd7;
+  opacity: 0.7;
+  fill: url(#lpg-glow-j);
 }
 
 .is-now .lp-ml-tint {
-  opacity: 0.6;
-  fill: #ffd99a;
+  opacity: 0.95;
+  fill: url(#lpg-glow-a);
 }
 
-:root[data-theme="dark"] .is-lit .lp-ml-tint {
-  opacity: 0.85;
-  fill: #5bbe95;
+/* A lit pane glows past its frame */
+.is-lit .lp-ml,
+.is-now .lp-ml {
+  filter: drop-shadow(0 0 calc(7px * var(--s)) var(--lp-ml-glow));
 }
 
-:root[data-theme="dark"] .is-now .lp-ml-tint {
-  opacity: 0.85;
-  fill: #e0a043;
+.is-lit {
+  --lp-ml-glow: rgba(123, 221, 178, 0.55);
 }
 
-.is-next .lp-ml-glass,
-.is-missed .lp-ml-glass {
+.is-now {
+  --lp-ml-glow: rgba(255, 190, 96, 0.65);
+}
+
+.is-next .lp-ml-frame,
+.is-missed .lp-ml-frame {
   stroke: var(--lp-amber-g);
-  stroke-width: 2;
+  stroke-width: 1.8;
 }
 
 .lp-stop.igniting .lp-ml-flame {
@@ -1079,32 +1414,157 @@ body.is-phone-app {
   top: 0;
   left: 0;
   z-index: 2;
-  width: 30px;
-  height: 36px;
+  overflow: visible;
   pointer-events: none;
   transition: transform 1s linear;
 }
 
-.lp-cloak {
-  fill: var(--lp-iron);
-  transition: fill var(--lp-world);
+.lp-tr-shadow {
+  fill: #000;
+  opacity: 0.35;
 }
 
-:root[data-theme="dark"] .lp-cloak {
-  fill: #05070f;
+.lp-tr-coat {
+  fill: url(#lpg-coat);
+}
+
+.lp-tr-hood {
+  fill: var(--lp-coat-lo);
+}
+
+.lp-tr-hood-hi {
+  fill: none;
+  stroke: var(--lp-coat-hi);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.lp-tr-shade {
+  fill: var(--lp-coat-lo);
+  opacity: 0.6;
+}
+
+.lp-tr-hand.is-far {
+  filter: brightness(0.75);
+}
+
+.lp-tr-belt,
+.lp-tr-strap {
+  fill: none;
+  stroke: var(--lp-boot);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.lp-tr-fold {
+  fill: none;
+  stroke: var(--lp-coat-lo);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.lp-tr-face,
+.lp-tr-hand {
+  fill: var(--lp-face);
+}
+
+.lp-tr-arm {
+  fill: var(--lp-coat);
+}
+
+.lp-tr-arm.is-far {
+  fill: var(--lp-coat-lo);
+  transform-box: fill-box;
+  transform-origin: 60% 0;
+  animation: lpStride 1.3s ease-in-out infinite alternate-reverse;
+}
+
+.lp-tr-trousers {
+  fill: var(--lp-leg);
+}
+
+.lp-tr-boot {
+  fill: var(--lp-boot);
+}
+
+.lp-tr-trousers.is-far,
+.lp-tr-boot.is-far {
+  filter: brightness(0.7);
+}
+
+.lp-tr-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: lpStride 1.3s ease-in-out infinite alternate;
+}
+
+.lp-tr-leg.is-back {
+  animation-direction: alternate-reverse;
+}
+
+.lp-tr-pack {
+  fill: var(--lp-pack);
+}
+
+.lp-tr-roll {
+  fill: var(--lp-roll);
+}
+
+.lp-tr-glow {
+  fill: url(#lpg-handglow);
+  opacity: calc(0.45 + 0.55 * var(--lp-night));
+}
+
+.lp-tr-handle {
+  fill: none;
+  stroke: var(--lp-metal-mid);
+  stroke-width: 0.9;
+}
+
+.lp-tr-cap {
+  fill: var(--lp-metal-mid);
+}
+
+.lp-tr-lamp {
+  fill: url(#lpg-glow-a);
+}
+
+.lp-walker-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  rotate: 3deg;
+  animation: lpBob 0.65s ease-in-out infinite alternate;
+}
+
+@keyframes lpStride {
+  from {
+    transform: rotate(5deg);
+  }
+  to {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes lpBob {
+  to {
+    transform: translateY(-1.2px) rotate(1deg);
+  }
 }
 
 .lp-rim {
   fill: none;
-  stroke: #59628f;
+  stroke: #f4b85a;
   stroke-width: 1;
-  opacity: var(--lp-night);
+  stroke-linecap: round;
+  opacity: calc(0.25 + 0.4 * var(--lp-night));
 }
 
 .lp-scarf {
   fill: none;
   stroke: var(--lp-amber);
-  stroke-width: 2.6;
+  stroke-width: 1;
   stroke-linecap: round;
   transform-box: fill-box;
   transform-origin: 0 50%;
