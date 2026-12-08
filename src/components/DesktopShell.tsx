@@ -4,7 +4,7 @@
 // bottom walks the day, drawn large so every lantern reads (LanternPath.tsx). The add bar, details, profile panel and toasts are the app's own components.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactNode, RefCallback } from 'react';
-import { ArrowLeft, Check, ChevronDown, ChevronRight, CornerDownRight, Map as MapIcon, MoveHorizontal, Plus, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, ChevronRight, CornerDownRight, Map as MapIcon, MoveHorizontal, PenLine, Plus, X } from 'lucide-react';
 import { addDays, formatFriendlyDate, formatShortDate, parseISODate } from '../modules/dateUtils';
 import { formatTimeRangeDisplay } from '../modules/timeUtils';
 import { parseTaskInput, repeatShortLabel } from '../modules/recurrence';
@@ -15,6 +15,8 @@ import { pushToast } from '../modules/toasts';
 import { playUiSound } from '../audio/uiSounds';
 import { useMinuteClock } from '../hooks/useMinuteClock';
 import { useTaskSelection } from './TaskSelection';
+import { NotesPage, TaskNoteSlip } from './Notes';
+import { getNotes } from '../modules/notes';
 import { DatePicker } from './DatePicker';
 import { HorizonDial, LampGlyph, LanternPanorama, LanternSky, minutesLabel, readFocus, seeded, time12, toMinutes, useSecondClock } from './LanternPath';
 import type { Task, Theme } from '../types';
@@ -33,6 +35,9 @@ interface DesktopShellProps {
   // The way back from a picked date ("Back to today", or "Back to All" when picked from the board)
   backLabel: string | null;
   onToggleAllDays: () => void;
+  isNotesOpen: boolean;
+  onToggleNotes: () => void;
+  onGoToTask: (task: Task) => void;
   onBack: () => void;
   onPickDate: (date: string) => void;
   profile: ReactNode;
@@ -102,12 +107,14 @@ function onRowKeyDown(e: KeyboardEvent<HTMLLIElement>, task: Task, openTask: (id
 function DeskRow({ task, meta, showTime, isNow }: { task: Task; meta?: string; showTime: boolean; isNow?: boolean }) {
   const { selectedTaskId, openTask } = useTaskSelection();
   const time = task.startTime ? formatTimeRangeDisplay(task.startTime, task.endTime) : '';
+  const isSelected = selectedTaskId === task.id;
   return (
     <li
-      className={`dk-row ${task.completed ? 'is-done' : ''} ${isNow ? 'is-now' : ''} ${selectedTaskId === task.id ? 'is-selected' : ''}`}
+      className={`dk-row ${task.completed ? 'is-done' : ''} ${isNow ? 'is-now' : ''} ${isSelected ? 'is-selected' : ''}`}
       data-id={task.id}
       tabIndex={0}
-      draggable
+      // An open row holds its note box, where dragging must select text rather than move the task
+      draggable={!isSelected}
       aria-label={`${task.text}${time ? `, ${time}` : ''}${task.completed ? ', done' : ''}`}
       onDragStart={(e) => {
         // listDrag.ts reads this payload and moves the task to the day card it is dropped on
@@ -129,13 +136,17 @@ function DeskRow({ task, meta, showTime, isNow }: { task: Task; meta?: string; s
         <LampGlyph />
       </button>
       <button type="button" className="lp-li-txt" data-sfx="open" tabIndex={-1} onClick={() => openTask(task.id)}>
-        <span className="lp-li-title">{task.text}</span>
+        <span className="lp-li-title">
+          {task.text}
+          {task.note && <PenLine className="nt-mark" size={13} strokeWidth={2.2} aria-label="Has a note" />}
+        </span>
         {meta && <span className="lp-li-meta">{meta}</span>}
       </button>
       {showTime && time && <span className="dk-time">{time}</span>}
       <button type="button" className="dk-del" aria-label={`Delete “${task.text}”`} title="Delete" data-sfx="none" tabIndex={-1} onClick={() => removeTask(task)}>
         <X size={16} strokeWidth={2} aria-hidden="true" />
       </button>
+      {isSelected && <TaskNoteSlip task={task} />}
     </li>
   );
 }
@@ -582,11 +593,18 @@ function Board({ tasks, today, isOpen, composer, scrollRef, onPickDate, onBack }
   );
 }
 
+function NotesCount({ tasks }: { tasks: Task[] }) {
+  const count = tasks.filter(t => t.note && t.note.trim()).length + getNotes().length;
+  return count > 0 ? <span className="nb-tab-count">{count}</span> : null;
+}
+
 // ---------- Shell ----------
 
 export function DesktopShell(props: DesktopShellProps) {
-  const { tasks, today, focusDate, isPickedDate, dayTasks, otherDaysOpen, scrollRef, backLabel, onToggleAllDays, onBack, onPickDate, profile, composer, inspector, isInspectorOpen, onCloseInspector, theme, onSetTheme } = props;
-  const isAll = focusDate === null;
+  const { tasks, today, focusDate, isPickedDate, dayTasks, otherDaysOpen, scrollRef, backLabel, onToggleAllDays, isNotesOpen, onToggleNotes, onGoToTask, onBack, onPickDate, profile, composer, inspector, isInspectorOpen, onCloseInspector, theme, onSetTheme } = props;
+  // Notes cover the slate the way All days does, so the slate counts as away for both
+  const isAll = focusDate === null || isNotesOpen;
+  const isBoard = focusDate === null;
   // While All days is open, the slate (hidden behind the board) and the world keep today
   const day = focusDate ?? today;
   const isToday = day === today;
@@ -601,14 +619,14 @@ export function DesktopShell(props: DesktopShellProps) {
 
   // How far the slate reaches over the path: the traveller stands in the open part beside it
   const slateRef = useRef<HTMLElement>(null);
-  const [edge, setEdge] = useState(() => ({ right: estimateSlateEdge(), covers: true }));
+  const [edge, setEdge] = useState(() => ({ right: estimateSlateEdge(), covers: true, mid: 0 }));
   useLayoutEffect(() => {
     const el = slateRef.current;
     if (!el) return;
     const measure = () => {
       const rect = el.getBoundingClientRect();
-      const next = { right: Math.round(rect.right), covers: rect.bottom > window.innerHeight - GROUND_BELOW - pathH + 90 };
-      setEdge(prev => (prev.right === next.right && prev.covers === next.covers ? prev : next));
+      const next = { right: Math.round(rect.right), covers: rect.bottom > window.innerHeight - GROUND_BELOW - pathH + 90, mid: Math.round(rect.top + rect.height / 2) };
+      setEdge(prev => (prev.right === next.right && prev.covers === next.covers && prev.mid === next.mid ? prev : next));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -673,7 +691,7 @@ export function DesktopShell(props: DesktopShellProps) {
   const dateLine = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
-    <div className={`lp-app dk-root ${isAll ? 'is-all' : ''}`} ref={rootRef} style={{ '--path-h': `${pathH}px`, '--ground-below': `${GROUND_BELOW}px` } as CSSProperties}>
+    <div className={`lp-app dk-root ${isAll ? 'is-all' : ''} ${isBoard ? 'is-board' : ''} ${isNotesOpen ? 'is-notes' : ''}`} ref={rootRef} style={{ '--path-h': `${pathH}px`, '--ground-below': `${GROUND_BELOW}px` } as CSSProperties}>
       <div className="dk-world">
         <LanternSky />
         <Scenery />
@@ -740,7 +758,25 @@ export function DesktopShell(props: DesktopShellProps) {
         </footer>
       </aside>
 
-      <Board tasks={tasks} today={today} isOpen={isAll} composer={composer} scrollRef={isAll ? scrollRef : undefined} onPickDate={onPickDate} onBack={onToggleAllDays} />
+      <Board tasks={tasks} today={today} isOpen={isBoard && !isNotesOpen} composer={composer} scrollRef={isBoard ? scrollRef : undefined} onPickDate={onPickDate} onBack={onToggleAllDays} />
+      <NotesPage tasks={tasks} isOpen={isNotesOpen} variant="desk" onBack={onToggleNotes} onGoToTask={onGoToTask} />
+
+      {/* The paper tab on the slate's right edge opens Notes; the details leaf takes that spot while open */}
+      {!isAll && !isInspectorOpen && (
+        <button
+          type="button"
+          className="nb-tab"
+          style={{ left: edge.right - 2, top: edge.mid || undefined }}
+          aria-keyshortcuts="n"
+          title="Open notes (N)"
+          data-sfx="open"
+          onClick={onToggleNotes}
+        >
+          <NotesCount tasks={tasks} />
+          <span className="nb-tab-label">Notes</span>
+          <span className="nb-tab-chev"><ChevronRight size={15} strokeWidth={2.6} aria-hidden="true" /></span>
+        </button>
+      )}
 
       <div className="dk-keys-tr">
         <HorizonDial theme={theme} onSetTheme={onSetTheme} />

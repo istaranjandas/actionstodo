@@ -3,7 +3,7 @@
 // (time is distance), and lighting a lantern marks its task done. Everything reads live task data.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { ArrowRight, Check, Clock3, Repeat2 } from 'lucide-react';
+import { ArrowRight, Check, Clock3, PenLine, Repeat2 } from 'lucide-react';
 import { setTaskCompleted } from '../modules/taskActions';
 import { taskDuration } from '../modules/listDrag';
 import { formatTimeRangeDisplay } from '../modules/timeUtils';
@@ -1227,7 +1227,10 @@ export function TrailList({ tasks, meta }: { tasks: Task[]; meta: (task: Task) =
             <LampGlyph />
           </button>
           <button type="button" className="lp-li-txt" data-sfx="open" onClick={() => openTask(task.id)}>
-            <span className="lp-li-title">{task.text}</span>
+            <span className="lp-li-title">
+              {task.text}
+              {task.note && <PenLine className="nt-mark" size={13} strokeWidth={2.2} aria-label="Has a note" />}
+            </span>
             {meta(task) && <span className="lp-li-meta">{meta(task)}</span>}
           </button>
         </li>

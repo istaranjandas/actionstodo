@@ -9,6 +9,7 @@ export interface ShortcutHandlers {
   onEscape: () => void;
   onToggleShortcuts: () => void;
   onToggleAllDays: () => void;
+  onToggleNotes: () => void;
   onToday: () => void;
 }
 
@@ -64,7 +65,8 @@ export function useGlobalShortcuts(handlers: ShortcutHandlers): void {
       else if (key === 'q') current.onStepNav(-1);
       else if (key === 'e') current.onStepNav(1);
       else if (key === 'a') current.onToggleAllDays();
-      else if (key === 't' || key === 'n' || key === '/') current.onNewTask();
+      else if (key === 'n') current.onToggleNotes();
+      else if (key === 't' || key === '/') current.onNewTask();
       else if (event.key === '?') current.onToggleShortcuts();
       else if (event.key === 'Home') current.onToday();
       else return;

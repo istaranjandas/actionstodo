@@ -26,6 +26,10 @@ import { SystemMenu } from './components/SystemMenu';
 import { PhoneShell } from './components/PhoneShell';
 import { DesktopShell } from './components/DesktopShell';
 import { TaskInspector } from './components/TaskInspector';
+import { NoteFocus, NotesNavContext } from './components/Notes';
+import type { FocusTarget } from './components/Notes';
+import { getNotes } from './modules/notes';
+import { initNotesSync, stopNotesSync } from './modules/notes';
 import { TaskSelectionContext } from './components/TaskSelection';
 import { QuickAddForm } from './components/QuickAddForm';
 import { Sheet } from './components/Sheet';
@@ -34,7 +38,7 @@ import { ShortcutsOverlay } from './components/ShortcutsOverlay';
 import { InspectorSlate } from './components/InspectorSlate';
 import { TimePopover, TimePopoverContext } from './components/TimePopover';
 import type { OpenTimePopover, TimePopoverHandle } from './components/TimePopover';
-import type { Theme, TimePopoverContext as PopoverTarget, ViewName } from './types';
+import type { Task, Theme, TimePopoverContext as PopoverTarget, ViewName } from './types';
 
 const HEADER_CONDENSE_OFFSET = 12;
 
@@ -50,6 +54,9 @@ export function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isNotesOpen, setIsNotesOpen] = useState(false);
+  // One note alone, full screen (focus mode)
+  const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
   const quickAddInputRef = useRef<HTMLInputElement>(null);
   const timePopoverRef = useRef<TimePopoverHandle>(null);
   const scrollMemory = useRef(new Map<string, number>());
@@ -131,8 +138,10 @@ export function App() {
       setUiState({ currentUser: user });
       if (user) {
         initFirestoreSync(user);
+        initNotesSync(user);
       } else {
         stopFirestoreSync();
+        stopNotesSync();
       }
     });
   }, []);
@@ -242,14 +251,37 @@ export function App() {
   const handleEscape = useCallback(() => {
     if (isShortcutsOpen) setIsShortcutsOpen(false);
     else if (selectedTaskId) closeTask();
+    else if (isNotesOpen) setIsNotesOpen(false);
     else if (state.specificDateFilter) returnToLens();
     else if (state.currentView !== 'today') selectLens('today');
-  }, [isShortcutsOpen, selectedTaskId, closeTask, returnToLens, selectLens]);
+  }, [isShortcutsOpen, selectedTaskId, closeTask, isNotesOpen, returnToLens, selectLens]);
 
   // One tab: today's log opens into every day and folds back again
   const toggleAllDays = useCallback(() => {
+    setIsNotesOpen(false);
     selectLens(state.currentView === 'all' && !state.specificDateFilter ? 'today' : 'all');
   }, [selectLens]);
+
+  // Notes open over today's log, the way All days does, and fold back to it
+  const openNotes = useCallback(() => {
+    setSelectedTaskId(null);
+    if (state.currentView !== 'today' || state.specificDateFilter) selectLens('today');
+    setIsNotesOpen(true);
+  }, [selectLens]);
+  const closeNotes = useCallback(() => setIsNotesOpen(false), []);
+  const toggleNotes = useCallback(() => {
+    if (isNotesOpen) closeNotes();
+    else openNotes();
+  }, [isNotesOpen, openNotes, closeNotes]);
+  const closeFocus = useCallback(() => setFocusTarget(null), []);
+  const notesNav = useMemo(() => ({ openNotes, openFocus: setFocusTarget }), [openNotes]);
+
+  // From a note's tag to its task: the task's day opens on the slate with the task selected
+  const goToTask = useCallback((task: Task) => {
+    setIsNotesOpen(false);
+    if (task.date) focusDay(task.date);
+    setSelectedTaskId(task.id);
+  }, [focusDay]);
 
   useGlobalShortcuts(
     {
@@ -259,6 +291,7 @@ export function App() {
       onEscape: handleEscape,
       onToggleShortcuts: () => setIsShortcutsOpen(open => !open),
       onToggleAllDays: toggleAllDays,
+      onToggleNotes: toggleNotes,
       onToday: () => focusDay(getLocalISODate())
     }
   );
@@ -304,6 +337,7 @@ export function App() {
 
   return (
     <TaskSelectionContext.Provider value={taskSelection}>
+      <NotesNavContext.Provider value={notesNav}>
       <TimePopoverContext.Provider value={openTimePopover}>
         {isPhone && (
           <PhoneShell
@@ -314,8 +348,12 @@ export function App() {
             dayTasks={viewTasks}
             isScrolled={isScrolled}
             scrollRef={setScrollPane}
-            onOpenAll={() => selectLens('all')}
+            onOpenAll={toggleAllDays}
             onCloseAll={() => selectLens('today')}
+            isNotesOpen={isNotesOpen}
+            onOpenNotes={openNotes}
+            onCloseNotes={closeNotes}
+            onGoToTask={goToTask}
             onBack={returnToLens}
             onPickDate={focusDay}
             profile={systemMenu}
@@ -336,6 +374,9 @@ export function App() {
             scrollRef={setScrollPane}
             backLabel={backLabel}
             onToggleAllDays={toggleAllDays}
+            isNotesOpen={isNotesOpen}
+            onToggleNotes={toggleNotes}
+            onGoToTask={goToTask}
             onBack={returnToLens}
             onPickDate={focusDay}
             profile={systemMenu}
@@ -352,14 +393,16 @@ export function App() {
         <div className={`hud-dark hud-portal ${isLanternDesk ? 'lp-app' : ''}`}>
           {isCompact && (
             <Sheet isOpen={Boolean(selectedTask)} label="Task details" onClose={closeTask}>
-              {lastSheetTask && <TaskInspector key={lastSheetTask.id} task={lastSheetTask} isClosing={false} onClose={closeTask} />}
+              {lastSheetTask && <TaskInspector key={lastSheetTask.id} task={lastSheetTask} isClosing={false} onClose={closeTask} showNote />}
             </Sheet>
           )}
           <ShortcutsOverlay isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
           <Toasts />
+          <NoteFocus target={focusTarget} tasks={tasks} notes={getNotes()} onClose={closeFocus} onGoToTask={goToTask} />
           <TimePopover ref={timePopoverRef} onTimeApplied={handleTimeApplied} />
         </div>
       </TimePopoverContext.Provider>
+      </NotesNavContext.Provider>
     </TaskSelectionContext.Provider>
   );
 }

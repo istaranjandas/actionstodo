@@ -189,6 +189,10 @@ function toFirestoreTask(task: Task, uid: string): Record<string, unknown> {
   if (task.repeatGeneratedThrough) data.repeatGeneratedThrough = task.repeatGeneratedThrough;
   if (task.seriesId) data.seriesId = task.seriesId;
   if (task.isOccurrence) data.isOccurrence = true;
+  if (task.note) {
+    data.note = task.note;
+    data.noteUpdatedAt = task.noteUpdatedAt || Date.now();
+  }
   return data;
 }
 
@@ -456,6 +460,14 @@ export async function updateTaskItem(taskId: string, updates: Partial<Task>): Pr
     resettingSeries.delete(task.id);
     ensureRecurringOccurrences();
   }
+}
+
+/** Set or clear a task's note. Notes stay on their own day; series edits never copy them. */
+export function setTaskNote(taskId: string, text: string): Promise<void> {
+  const note = text.trim() ? text : undefined;
+  const task = state.tasks.find(item => item.id === taskId);
+  if (!task || (task.note ?? '') === (note ?? '')) return Promise.resolve();
+  return updateTaskItem(taskId, { note, noteUpdatedAt: note ? Date.now() : undefined });
 }
 
 export async function deleteTaskItem(taskId: string): Promise<void> {

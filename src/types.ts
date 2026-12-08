@@ -23,6 +23,19 @@ export interface Task {
   seriesId?: string;
   /** True on generated days; false/absent on the master and one-off tasks. */
   isOccurrence?: boolean;
+  /** The task's own note. Each day of a series keeps its own; it never flows to other days. */
+  note?: string;
+  /** When the note was last edited (ms), for sorting the Notes page. */
+  noteUpdatedAt?: number;
+}
+
+/** A free note on the Notes page, not tied to any task. */
+export interface Note {
+  id: string;
+  text: string;
+  createdAt: number;
+  updatedAt: number;
+  uid?: string;
 }
 
 export type ViewName = 'all' | 'today' | 'this-week' | 'upcoming' | 'completed';
