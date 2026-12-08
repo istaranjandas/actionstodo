@@ -4,7 +4,7 @@
 // existing details sheet; the mascot key opens the profile sheet.
 import { useMemo, useState } from 'react';
 import type { ReactNode, RefCallback } from 'react';
-import { ArrowLeft, CalendarDays, Check, ChevronRight, Clock3, CornerDownRight, Map as MapIcon, MoveHorizontal, Repeat2 } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Check, ChevronRight, Clock3, CornerDownRight, Map as MapIcon, MoveHorizontal, NotebookPen, PenLine, Repeat2 } from 'lucide-react';
 import { addDays, formatFriendlyDate, formatShortDate, parseISODate } from '../modules/dateUtils';
 import { formatTimeRangeDisplay } from '../modules/timeUtils';
 import { repeatShortLabel } from '../modules/recurrence';
@@ -14,6 +14,7 @@ import { pushToast } from '../modules/toasts';
 import { playUiSound } from '../audio/uiSounds';
 import { useTaskSelection } from './TaskSelection';
 import { DatePicker } from './DatePicker';
+import { NotesPage } from './Notes';
 import type { Task, Theme } from '../types';
 import { HorizonDial, LanternFocus, LanternPanorama, LanternSky, TrailList, WeekCairns } from './LanternPath';
 
@@ -31,6 +32,10 @@ interface PhoneShellProps {
   scrollRef: RefCallback<HTMLElement>;
   onOpenAll: () => void;
   onCloseAll: () => void;
+  isNotesOpen: boolean;
+  onOpenNotes: () => void;
+  onCloseNotes: () => void;
+  onGoToTask: (task: Task) => void;
   onBack: () => void;
   onPickDate: (date: string) => void;
   profile: ReactNode;
@@ -86,7 +91,10 @@ function PhoneTaskRow({ task, showDate = false, isNow = false }: { task: Task; s
         </span>
       </button>
       <button type="button" className="phone-task-body" data-sfx="open" onClick={() => openTask(task.id)}>
-        <span className="phone-task-title">{task.text}</span>
+        <span className="phone-task-title">
+          {task.text}
+          {task.note && <PenLine className="nt-mark" size={13} strokeWidth={2.2} aria-label="Has a note" />}
+        </span>
         {hasMeta && (
           <span className="phone-task-meta">
             {isNow ? <span className="phone-now-dot" aria-hidden="true" /> : <MetaIcon size={13} strokeWidth={2.2} aria-hidden="true" />}
@@ -120,7 +128,7 @@ const ageLabel = (date: string, today: string) => {
   return weeks === 1 ? 'a week ago' : `${weeks} weeks ago`;
 };
 
-function DayScreen({ tasks, today, focusDate, isPickedDate, dayTasks, onOpenAll, onPickDate }: Pick<PhoneShellProps, 'tasks' | 'today' | 'isPickedDate' | 'dayTasks' | 'onOpenAll' | 'onPickDate'> & { focusDate: string }) {
+function DayScreen({ tasks, today, focusDate, isPickedDate, dayTasks, onOpenAll, onOpenNotes, onPickDate }: Pick<PhoneShellProps, 'tasks' | 'today' | 'isPickedDate' | 'dayTasks' | 'onOpenAll' | 'onOpenNotes' | 'onPickDate'> & { focusDate: string }) {
   const isToday = focusDate === today;
   const sorted = useMemo(() => sortTaskList(dayTasks, true), [dayTasks]);
   const timed = useMemo(() => sorted.filter(t => t.startTime), [sorted]);
@@ -166,10 +174,16 @@ function DayScreen({ tasks, today, focusDate, isPickedDate, dayTasks, onOpenAll,
               {total === 0 ? 'Nothing planned yet' : `${done} of ${total} ${total === 1 ? 'lantern' : 'lanterns'} lit`}
             </h2>
             {!isPickedDate && (
-              <button type="button" className="lp-alldays" data-sfx="open" aria-keyshortcuts="a" onClick={onOpenAll}>
-                All days
-                <MapIcon size={18} strokeWidth={1.7} aria-hidden="true" />
-              </button>
+              <span className="lp-walk-actions">
+                <button type="button" className="lp-alldays lp-notes" data-sfx="open" aria-keyshortcuts="n" onClick={onOpenNotes}>
+                  Notes
+                  <NotebookPen size={17} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+                <button type="button" className="lp-alldays" data-sfx="open" aria-keyshortcuts="a" onClick={onOpenAll}>
+                  All days
+                  <MapIcon size={18} strokeWidth={1.7} aria-hidden="true" />
+                </button>
+              </span>
             )}
           </div>
           <WeekCairns tasks={tasks} today={today} focusDate={focusDate} onPickDate={onPickDate} />
@@ -344,6 +358,10 @@ function AllDaysScreen({ tasks, today, onPickDate }: Pick<PhoneShellProps, 'task
 
 export function PhoneShell(props: PhoneShellProps) {
   const { today, focusDate, isPickedDate, isScrolled, scrollRef, onCloseAll, onBack, onPickDate, profile, composer, theme, onSetTheme } = props;
+
+  if (props.isNotesOpen) {
+    return <NotesPage tasks={props.tasks} isOpen variant="phone" onBack={props.onCloseNotes} onGoToTask={props.onGoToTask} profile={profile} />;
+  }
 
   if (focusDate === null) {
     return (

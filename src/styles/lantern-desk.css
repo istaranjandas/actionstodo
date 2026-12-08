@@ -986,7 +986,7 @@ body.is-lantern-desk {
   transition: opacity 0.3s, transform 0.5s var(--lp-ease);
 }
 
-.is-all .bd {
+.is-board:not(.is-notes) .bd {
   opacity: 1;
   transform: none;
   pointer-events: auto;

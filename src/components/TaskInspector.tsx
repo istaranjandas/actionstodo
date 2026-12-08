@@ -10,6 +10,7 @@ import { useOpenTimePopover } from './TimePopover';
 import { RepeatPicker } from './RepeatPicker';
 import type { Task } from '../types';
 import { DatePicker } from './DatePicker';
+import { TaskNoteSlip } from './Notes';
 
 const DELETE_CONFIRM_MS = 3000;
 
@@ -17,6 +18,8 @@ interface TaskInspectorProps {
   task: Task;
   isClosing: boolean;
   onClose: () => void;
+  // The phone's sheet carries the task's note box; on desktop it unfolds under the row instead
+  showNote?: boolean;
 }
 
 function formatDuration(minutes: number): string {
@@ -25,7 +28,7 @@ function formatDuration(minutes: number): string {
   return minutes % 60 ? `${hours} h ${minutes % 60} min` : `${hours} h`;
 }
 
-export function TaskInspector({ task, isClosing, onClose }: TaskInspectorProps) {
+export function TaskInspector({ task, isClosing, onClose, showNote = false }: TaskInspectorProps) {
   const openTimePopover = useOpenTimePopover();
   const { tasks } = useStore();
   // A generated day borrows its schedule from the master; the title and time stay its own.
@@ -121,6 +124,13 @@ export function TaskInspector({ task, isClosing, onClose }: TaskInspectorProps) 
         <span>{task.completed ? 'Completed · Reopen' : 'Mark complete'}</span>
         <kbd className="btn-kbd">Space</kbd>
       </button>
+
+      {showNote && (
+        <div className="inspector-note">
+          <span className="inspector-field-label">Note</span>
+          <TaskNoteSlip task={task} inSheet />
+        </div>
+      )}
 
       <div className="inspector-grid">
         <div className="inspector-field">

@@ -10,6 +10,7 @@ const SHORTCUT_GROUPS: { title: string; items: [string[], string][] }[] = [
       [['E'], 'Walk to the next day'],
       [['Home'], 'Back to today'],
       [['A'], 'Show all days · back to today'],
+      [['N'], 'Open notes · back to today'],
       [['Esc'], 'Close details · back to your lens']
     ]
   },

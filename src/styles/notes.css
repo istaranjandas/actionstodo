@@ -1,0 +1,859 @@
+/* Notes: paper slips on the lantern road. A task's note box unfolds under the opened task; the Notes page
+   lays every note out as slips on the dark ground. Paper stays light in both hours, like the Undo slip. */
+
+.lp-app,
+.hud-portal {
+  --nt-paper: #f3ecdd;
+  --nt-paper-2: #ebe2cf;
+  --nt-ink: #18211f;
+  --nt-ink-2: #5b5f58;
+  --nt-edge: rgba(120, 92, 48, 0.2);
+  --nt-tag: #8a5410;
+  --nt-journal: #2f6a57;
+  --nt-caret: #b06d10;
+}
+
+:root[data-theme="light"] .lp-app,
+:root[data-theme="light"] .hud-portal {
+  --nt-paper: #faf5ea;
+  --nt-paper-2: #f2ead8;
+}
+
+/* The small pen mark beside a task that already has a note */
+.nt-mark {
+  display: inline-block;
+  margin-left: 7px;
+  vertical-align: -1px;
+  color: var(--lp-amber-g);
+  opacity: 0.9;
+}
+
+/* ---------- The writing surface ---------- */
+.nt-text {
+  display: block;
+  width: 100%;
+  min-height: 26px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  outline: none;
+  background: none;
+  resize: none;
+  font-family: var(--lp-serif);
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--nt-ink);
+  caret-color: var(--nt-caret);
+}
+
+.nt-text::placeholder {
+  color: var(--nt-ink-2);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.nt-text::selection {
+  background: rgba(244, 184, 90, 0.45);
+  color: var(--nt-ink);
+}
+
+/* :focus-visible on the app paints an amber ring; the slip shows focus itself */
+.lp-app .nt-text:focus-visible,
+.hud-portal .nt-text:focus-visible {
+  outline: none;
+}
+
+.nt-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+  margin-top: 6px;
+  font-family: var(--lp-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--nt-ink-2);
+}
+
+.nt-meta {
+  white-space: nowrap;
+}
+
+.nt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  margin-right: -6px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font-family: var(--lp-sans);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--nt-tag);
+  cursor: pointer;
+}
+
+.nt-link:hover {
+  background: rgba(138, 84, 16, 0.1);
+}
+
+/* ---------- The note box under an opened task ---------- */
+.nt-slip {
+  position: relative;
+  padding: 10px 14px 6px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--nt-paper), var(--nt-paper-2));
+  box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--nt-edge);
+  color: var(--nt-ink);
+  cursor: text;
+  animation: ntUnfold 0.32s var(--lp-ease) both;
+  transition: box-shadow 0.2s;
+}
+
+.nt-slip:focus-within {
+  box-shadow: 0 0 0 2px var(--lp-amber-g), 0 14px 26px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* A small notch ties the slip to its task */
+.nt-slip::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 18px;
+  width: 12px;
+  height: 12px;
+  background: var(--nt-paper);
+  transform: rotate(45deg);
+  box-shadow: inset 1px 1px 0 var(--nt-edge);
+}
+
+.nt-slip.is-sheet::before {
+  display: none;
+}
+
+@keyframes ntUnfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.lp-trail-list li.dk-row.is-selected {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  padding-bottom: 10px;
+}
+
+.lp-trail-list li .nt-slip {
+  flex: 0 0 calc(100% - 58px);
+  margin: 4px 10px 0 48px;
+}
+
+.inspector-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+/* ---------- The paper tab on the slate's edge ---------- */
+.nb-tab {
+  position: absolute;
+  top: 46%;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 44px;
+  min-height: 156px;
+  padding: 12px 0;
+  border: none;
+  border-radius: 0 14px 14px 0;
+  background: linear-gradient(90deg, var(--nt-paper-2), var(--nt-paper));
+  box-shadow: 10px 14px 26px -14px rgba(0, 0, 0, 0.7), inset 0 0 0 1px var(--nt-edge);
+  color: var(--nt-ink);
+  transform: translateY(-50%);
+  cursor: pointer;
+  animation: ntTabIn 0.5s var(--lp-ease) 0.2s backwards;
+  transition: width 0.2s var(--lp-ease), background 0.2s;
+}
+
+.nb-tab:hover {
+  width: 50px;
+}
+
+@keyframes ntTabIn {
+  from {
+    opacity: 0;
+    transform: translate(-12px, -50%);
+  }
+}
+
+.nb-tab-label {
+  writing-mode: vertical-rl;
+  font-family: var(--lp-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.nb-tab-count {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--nt-ink);
+  font-family: var(--lp-sans);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--nt-paper);
+}
+
+.nb-tab-chev {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--nt-ink);
+  color: var(--nt-paper);
+  transition: transform 0.2s var(--lp-ease);
+}
+
+.nb-tab:hover .nb-tab-chev {
+  transform: translateX(2px);
+}
+
+/* ---------- The Notes page (desktop): opens over the slate like All days ---------- */
+.nb {
+  position: absolute;
+  top: var(--hud);
+  right: var(--hud);
+  bottom: 0;
+  left: var(--hud);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(-24px) scale(0.985);
+  transform-origin: top left;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.5s var(--lp-ease);
+}
+
+.is-notes .nb {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.nb-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  height: 48px;
+  margin-left: auto;
+  padding: 0 8px 0 14px;
+  border-radius: 14px;
+  background: var(--lp-ground-2);
+  box-shadow: inset 0 0 0 1px rgba(241, 234, 219, 0.12);
+  color: var(--lp-paper-3);
+  cursor: text;
+}
+
+.nb-search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--lp-amber-g);
+}
+
+.nb-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: none;
+  font-family: var(--lp-serif);
+  font-size: 16px;
+  color: var(--lp-paper);
+}
+
+.nb-search input::placeholder {
+  color: var(--lp-paper-3);
+}
+
+.nb-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.lp-app .nb-search input:focus-visible {
+  outline: none;
+}
+
+.nb-search-clear {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: var(--lp-paper-2);
+}
+
+.nb-new {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 14px;
+  background: var(--lp-amber);
+  font-family: var(--lp-sans);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #18211f;
+}
+
+.nb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.nb-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 17px;
+  background: var(--lp-ground-2);
+  box-shadow: inset 0 0 0 1px rgba(241, 234, 219, 0.12);
+  font-family: var(--lp-sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lp-paper-2);
+}
+
+.nb-chip em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
+
+.nb-chip.is-on {
+  background: var(--lp-paper);
+  box-shadow: none;
+  color: #18211f;
+}
+
+.nb-scroll {
+  flex: 1;
+  min-height: 0;
+  margin-top: 18px;
+  padding: 12px 4px 110px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.nb-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* A pinboard: each slip goes to the shortest column (NotesPage), so the newest read left to right */
+.nb-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.nb-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nb-card {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  margin: 12px 0 12px;
+  padding: 16px 18px 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--nt-paper), var(--nt-paper-2));
+  box-shadow: 0 18px 30px -16px rgba(0, 0, 0, 0.7), inset 0 0 0 1px var(--nt-edge);
+  vertical-align: top;
+  color: var(--nt-ink);
+  break-inside: avoid;
+  transition: box-shadow 0.2s, transform 0.25s var(--lp-ease);
+  animation: ntCardIn 0.4s var(--lp-ease) both;
+}
+
+.nb-card:nth-child(3n + 1) {
+  transform: rotate(-0.45deg);
+}
+
+.nb-card:nth-child(3n + 2) {
+  transform: rotate(0.35deg);
+}
+
+.nb-card:focus-within {
+  box-shadow: 0 0 0 2px var(--lp-amber-g), 0 22px 40px -16px rgba(0, 0, 0, 0.75);
+  transform: none;
+}
+
+@keyframes ntCardIn {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* A strip of tape holds each slip: amber for task notes, jade for journal notes */
+.nb-tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 64px;
+  height: 18px;
+  margin-left: -32px;
+  border-radius: 2px;
+  background: rgba(244, 184, 90, 0.6);
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+
+.nb-card.is-free .nb-tape {
+  background: rgba(123, 221, 178, 0.55);
+}
+
+.nb-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: 6px;
+}
+
+.nb-tag-task,
+.nb-tag-journal {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-family: var(--lp-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--nt-tag);
+}
+
+.nb-tag-task {
+  height: 26px;
+  margin-left: -6px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.nb-tag-task:hover {
+  background: rgba(138, 84, 16, 0.1);
+}
+
+.nb-tag-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nb-card.is-done .nb-tag-name {
+  text-decoration: line-through;
+  text-decoration-color: rgba(138, 84, 16, 0.5);
+}
+
+.nb-tag-journal {
+  color: var(--nt-journal);
+}
+
+.nb-lamp {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 11px;
+  height: 17px;
+}
+
+.nb-lamp svg {
+  width: 100%;
+  height: 100%;
+}
+
+.nb-lamp .lp-gl-iron {
+  fill: currentColor;
+}
+
+.nb-lamp .lp-gl-glass {
+  fill: rgba(232, 160, 58, 0.35);
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.nb-lamp .lp-gl-fl {
+  fill: #e8a03a;
+  opacity: 0.9;
+}
+
+.nb-when {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-family: var(--lp-sans);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--nt-ink-2);
+}
+
+.nb-card .nt-foot {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(24, 33, 31, 0.14);
+}
+
+.nb-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nb-del {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--nt-ink-2);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.nb-card:hover .nb-del,
+.nb-card:focus-within .nb-del {
+  opacity: 1;
+}
+
+.nb-del:hover {
+  background: rgba(176, 52, 40, 0.1);
+  color: #a3392b;
+}
+
+.nb-draft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 120px;
+  border: 1.5px dashed rgba(241, 234, 219, 0.3);
+  background: none;
+  box-shadow: none;
+  font-family: var(--lp-sans);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lp-paper-2);
+  transform: none !important;
+  cursor: pointer;
+}
+
+.nb-draft:hover {
+  border-color: var(--lp-amber-g);
+  color: var(--lp-paper);
+}
+
+.nb-empty {
+  max-width: 460px;
+  margin: 40px auto;
+  font-family: var(--lp-serif);
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--lp-paper-2);
+}
+
+/* ---------- Phone ---------- */
+.lp-walk-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nb-phone {
+  padding: 4px 16px 120px;
+}
+
+.nb-phone .nb-search {
+  max-width: none;
+  margin: 0;
+}
+
+.nb-phone .nb-chips {
+  margin-top: 14px;
+}
+
+.nb-phone .nb-grid {
+  margin-top: 10px;
+}
+
+.nb-phone .nb-card {
+  margin: 12px 0 6px;
+}
+
+/* Touch has no hover, so delete stays visible */
+.nb-phone .nb-del {
+  opacity: 1;
+}
+
+.nb-fab {
+  position: absolute;
+  right: 20px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 18px;
+  background: var(--lp-amber);
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.6);
+  font-family: var(--lp-sans);
+  font-size: 16px;
+  font-weight: 600;
+  color: #18211f;
+}
+
+/* ---------- The maximize key on a note ---------- */
+.nt-focus-btn {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -8px -4px 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--nt-ink-2);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nt-focus-btn:hover {
+  background: rgba(138, 84, 16, 0.12);
+  color: var(--nt-tag);
+}
+
+.nb-tag .nt-focus-btn {
+  margin-left: 2px;
+}
+
+/* ---------- Focus mode: one note, the whole screen ---------- */
+.nf {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow-y: auto;
+  background: radial-gradient(120% 80% at 50% 0%, var(--lp-ground-2) 0%, var(--lp-ground) 60%, #070a14 100%);
+  color: var(--lp-paper);
+  animation: nfIn 0.35s var(--lp-ease) both;
+  scrollbar-width: thin;
+}
+
+:root[data-theme="light"] .nf {
+  background: radial-gradient(120% 80% at 50% 0%, var(--lp-ground-3) 0%, var(--lp-ground) 70%, #17231f 100%);
+}
+
+/* A faint warm glow, as if a lantern hangs just above the page */
+.nf-glow {
+  position: fixed;
+  top: -260px;
+  left: 50%;
+  width: 900px;
+  height: 520px;
+  margin-left: -450px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(244, 184, 90, 0.13), transparent);
+  pointer-events: none;
+}
+
+@keyframes nfIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.nf-col {
+  position: relative;
+  width: min(860px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 34px 0 48px;
+}
+
+.nf-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  margin-bottom: 22px;
+}
+
+.nf-tag {
+  font-size: 12.5px;
+  color: var(--lp-amber-g);
+}
+
+.nf .nb-tag-task:hover {
+  background: rgba(244, 184, 90, 0.12);
+}
+
+.nf .nb-tag-journal {
+  color: var(--lp-jade);
+}
+
+.nf .nb-lamp .lp-gl-glass {
+  fill: rgba(244, 184, 90, 0.3);
+}
+
+.nf-when {
+  font-family: var(--lp-sans);
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--lp-paper-3);
+}
+
+.nf-exit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0 10px 0 14px;
+  border: 1px solid rgba(241, 234, 219, 0.14);
+  border-radius: 20px;
+  background: var(--lp-ground-2);
+  font-family: var(--lp-sans);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--lp-paper);
+}
+
+.nf-exit svg {
+  color: var(--lp-amber-g);
+}
+
+.nf-exit .kbd {
+  color: var(--lp-paper-3);
+}
+
+.nf-sheet {
+  min-height: calc(100vh - 190px);
+  padding: 52px 64px 22px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--nt-paper), var(--nt-paper-2));
+  box-shadow: 0 40px 80px -36px rgba(0, 0, 0, 0.8), inset 0 0 0 1px var(--nt-edge);
+  color: var(--nt-ink);
+  display: flex;
+  flex-direction: column;
+  animation: nfSheet 0.45s var(--lp-ease) both;
+}
+
+@keyframes nfSheet {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+}
+
+.nf-sheet .nt-text {
+  flex: 1;
+  min-height: 50vh;
+  font-size: 21px;
+  line-height: 1.75;
+}
+
+.nf-sheet .nt-foot {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(24, 33, 31, 0.14);
+  font-size: 13px;
+}
+
+.nf-words {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 680px) {
+  .nf-col {
+    width: calc(100% - 24px);
+    padding-top: calc(14px + env(safe-area-inset-top));
+  }
+
+  .nf-head {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .nf-when {
+    order: 3;
+    width: 100%;
+  }
+
+  .nf-sheet {
+    min-height: calc(100vh - 150px);
+    padding: 28px 22px 14px;
+  }
+
+  .nf-sheet .nt-text {
+    font-size: 19px;
+  }
+
+  .nf-exit .kbd {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-slip,
+  .nb-card,
+  .nb-tab,
+  .nf,
+  .nf-sheet {
+    animation: none;
+  }
+}
